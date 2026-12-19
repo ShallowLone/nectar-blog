@@ -1,0 +1,88 @@
+/* NECTAR design tokens — sun-warmed paper, midnight ink, honey amber. */
+
+:root {
+  /* Paper & ink */
+  --paper: #f3ede2;
+  --paper-deep: #e9e1d2;
+  --paper-warm: #efe8db;
+  --card: #fbf8f2;
+  --ink: #14120e;
+  --ink-soft: #4a453b;
+  --ink-body: #2c2821;
+  --ink-mute: #6f6859;
+  --line: rgba(20, 18, 14, 0.14);
+  --line-soft: rgba(20, 18, 14, 0.09);
+  --line-strong: rgba(20, 18, 14, 0.3);
+
+  /* Honey & ember */
+  --honey: #f2b233;
+  --honey-deep: #d9931a;
+  --honey-soft: #f7d488;
+  --ember: #e4592d;
+  --ember-deep: #c7431b;
+  --danger: #a83a18;
+  --danger-bg: #f8e4db;
+  --ok: #1c7450;
+  --ok-bg: #e2efe6;
+
+  /* Dark sections */
+  --dark: #15130f;
+  --dark-2: #1d1a14;
+  --dark-3: #29241b;
+  --on-dark: #f3ede2;
+  --on-dark-soft: rgba(243, 237, 226, 0.74);
+  --on-dark-mute: rgba(243, 237, 226, 0.56);
+  --dark-line: rgba(243, 237, 226, 0.14);
+
+  /* Game accents */
+  --pgr: #e5484d;
+  --wuwa: #1e9e8a;
+  --genshin: #c98a2e;
+  --hsr: #6f5bd3;
+  --zzz: #a8c63a;
+
+  /* Type */
+  --font-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* Layout */
+  --container: 1400px;
+  --gutter: clamp(20px, 4vw, 56px);
+  --ticker-h: 36px;
+  --header-h: 76px;
+  --section-y: clamp(56px, 7.5vw, 108px);
+
+  /* Shape & depth */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow-soft: 0 1px 2px rgba(20, 18, 14, 0.05), 0 18px 40px -24px rgba(20, 18, 14, 0.28);
+  --shadow-lift: 0 2px 4px rgba(20, 18, 14, 0.07), 0 28px 52px -24px rgba(20, 18, 14, 0.36);
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --z-header: 100;
+  --z-grain: 250;
+  --z-menu: 300;
+  --z-search: 450;
+  --z-lightbox: 500;
+  --z-modal: 600;
+  --z-toast: 1200;
+}
+
+@media (max-width: 960px) {
+  :root {
+    --header-h: 64px;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --ticker-h: 32px;
+    --gutter: 20px;
+  }
+}

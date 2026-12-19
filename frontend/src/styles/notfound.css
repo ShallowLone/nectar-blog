@@ -1,0 +1,106 @@
+.notfound {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(44px, 8vw, 110px);
+}
+
+.notfound__pattern {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.85;
+}
+
+.notfound__pattern polygon {
+  stroke: rgba(20, 18, 14, 0.075);
+}
+
+.notfound__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 16px;
+  text-align: center;
+}
+
+.notfound__code {
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  z-index: 0;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-size: clamp(140px, 28vw, 380px);
+  font-weight: 600;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  color: rgba(20, 18, 14, 0.06);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.notfound__mark {
+  position: relative;
+  z-index: 1;
+  margin-top: clamp(34px, 6vw, 72px);
+  margin-bottom: 18px;
+}
+
+.notfound__inner > .eyebrow,
+.notfound__title,
+.notfound__text,
+.notfound__actions,
+.notfound__links {
+  position: relative;
+  z-index: 1;
+}
+
+.notfound__title {
+  max-width: 15ch;
+  margin-top: 14px;
+  font-size: clamp(38px, 5.6vw, 76px);
+  font-weight: 560;
+  line-height: 0.98;
+  letter-spacing: -0.032em;
+  font-variation-settings: 'SOFT' 0, 'WONK' 1;
+}
+
+.notfound__title em {
+  font-style: italic;
+  font-weight: 420;
+  color: var(--ember-deep);
+}
+
+.notfound__text {
+  max-width: 48ch;
+  margin-top: 16px;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+.notfound__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.notfound__links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: clamp(30px, 4vw, 46px);
+}
+
+.notfound__link-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 24px;
+}

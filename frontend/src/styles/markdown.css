@@ -1,0 +1,361 @@
+/* ============================== Markdown / prose ========================== */
+
+.prose {
+  font-size: 18.5px;
+  line-height: 1.74;
+  font-weight: 430;
+  color: var(--ink-body);
+  overflow-wrap: break-word;
+}
+
+.prose > *:first-child {
+  margin-top: 0;
+}
+
+.prose p {
+  margin: 0 0 1.35em;
+}
+
+/* Drop cap on the opening paragraph */
+.prose > p:first-of-type::first-letter {
+  float: left;
+  margin: 0.06em 0.12em 0 0;
+  padding: 0 0.04em;
+  font-family: var(--font-display);
+  font-size: 4.1em;
+  font-weight: 600;
+  line-height: 0.78;
+  color: var(--ink);
+  font-variation-settings: 'SOFT' 0, 'WONK' 1;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  color: var(--ink);
+  scroll-margin-top: calc(var(--header-h) + 32px);
+}
+
+.prose h2 {
+  margin: 2.15em 0 0.62em;
+  font-size: clamp(28px, 3.1vw, 36px);
+  font-weight: 580;
+  line-height: 1.1;
+  letter-spacing: -0.022em;
+  font-variation-settings: 'SOFT' 0, 'WONK' 1;
+}
+
+.prose h2::before {
+  content: '';
+  display: block;
+  width: 34px;
+  height: 3px;
+  margin-bottom: 16px;
+  border-radius: 2px;
+  background: var(--honey);
+}
+
+.prose h3 {
+  margin: 1.9em 0 0.52em;
+  font-size: clamp(22px, 2.3vw, 26px);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.014em;
+}
+
+.prose h4 {
+  margin: 1.6em 0 0.4em;
+  font-size: 19px;
+  font-weight: 620;
+}
+
+.prose strong {
+  font-weight: 750;
+  color: var(--ink);
+}
+
+.prose em {
+  font-style: italic;
+}
+
+.prose del {
+  color: var(--ink-mute);
+}
+
+.prose blockquote {
+  margin: 2em 0;
+  padding: 20px 24px 20px 26px;
+  border-left: 3px solid var(--ember);
+  border-radius: 0 8px 8px 0;
+  background: linear-gradient(90deg, rgba(242, 178, 51, 0.14), rgba(242, 178, 51, 0) 78%);
+}
+
+.prose blockquote p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.5vw, 27px);
+  font-style: italic;
+  font-weight: 450;
+  line-height: 1.36;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+}
+
+.prose blockquote p + p {
+  margin-top: 0.7em;
+}
+
+.prose blockquote strong {
+  font-weight: 600;
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 1.4em;
+  padding-left: 1.35em;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li {
+  margin: 0.45em 0;
+  padding-left: 0.25em;
+}
+
+.prose li::marker {
+  color: var(--ember-deep);
+  font-weight: 700;
+}
+
+.prose li > p {
+  margin-bottom: 0.5em;
+}
+
+.prose li > ul,
+.prose li > ol {
+  margin-top: 0.4em;
+  margin-bottom: 0.4em;
+}
+
+.prose a {
+  color: var(--ink);
+  font-weight: 560;
+  text-decoration: underline;
+  text-decoration-color: var(--honey-deep);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  transition: color 0.2s, text-decoration-color 0.2s;
+}
+
+.prose a:hover {
+  color: var(--ember-deep);
+  text-decoration-color: var(--ember);
+}
+
+/* Figures */
+.prose .md-figure {
+  margin: 2.2em 0;
+}
+
+.md-figure-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--paper-deep);
+}
+
+.prose p > .md-figure-media {
+  margin: 1.7em 0;
+}
+
+/* Portrait figures keep their natural verticality and centre in the column. */
+.prose .md-figure-media--portrait {
+  aspect-ratio: 3 / 4;
+  max-width: 440px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.prose .md-figure-media--portrait .smart-img {
+  object-position: center 20%;
+}
+
+.prose .md-figure:has(.md-figure-media--portrait) {
+  max-width: 440px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* A standalone italic caption directly after a portrait figure follows the
+   figure's narrower column so both edges line up. */
+.prose .md-figure:has(.md-figure-media--portrait) + p > em:only-child {
+  display: block;
+  max-width: 440px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.prose .md-figure figcaption {
+  margin-top: 11px;
+  padding-left: 12px;
+  border-left: 2px solid var(--honey);
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--ink-mute);
+}
+
+/* A standalone italic line right under an image acts as its caption. */
+.prose > p > em:only-child {
+  display: inline-block;
+  padding-left: 12px;
+  border-left: 2px solid var(--honey);
+  font-size: 13.5px;
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--ink-mute);
+}
+
+/* Code */
+.prose :not(pre) > code {
+  padding: 0.14em 0.42em;
+  border-radius: 4px;
+  border: 1px solid var(--line-soft);
+  background: var(--paper-deep);
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  color: var(--ink);
+}
+
+.prose .md-pre {
+  margin: 1.8em 0;
+  padding: 20px 22px;
+  overflow-x: auto;
+  border-radius: var(--radius);
+  background: var(--dark);
+  color: #efe9dd;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.prose .md-pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.prose .md-hr {
+  width: 100%;
+  height: 1px;
+  margin: 2.8em auto;
+  border: 0;
+  background: linear-gradient(90deg, transparent, var(--line-strong) 18%, var(--line-strong) 82%, transparent);
+}
+
+/* Tables (GFM) */
+.prose .md-table-wrap {
+  margin: 1.8em 0;
+  overflow-x: auto;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.prose th {
+  padding: 10px 12px;
+  border-bottom: 1.5px solid var(--ink);
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.prose td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+/* Preview variant (Studio) */
+.prose--preview {
+  font-size: 16px;
+  line-height: 1.68;
+}
+
+.prose--preview > p:first-of-type::first-letter {
+  float: none;
+  margin: 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+.prose--preview h2 {
+  margin-top: 1.6em;
+  font-size: 25px;
+}
+
+.prose--preview h2::before {
+  width: 26px;
+  height: 2px;
+  margin-bottom: 12px;
+}
+
+.prose--preview h3 {
+  font-size: 20px;
+}
+
+.prose--preview blockquote {
+  margin: 1.5em 0;
+  padding: 14px 18px;
+}
+
+.prose--preview blockquote p {
+  font-size: 19px;
+}
+
+.prose--preview .md-figure-media {
+  aspect-ratio: 16 / 9;
+}
+
+@media (max-width: 640px) {
+  .prose {
+    font-size: 17px;
+    line-height: 1.7;
+  }
+
+  .prose > p:first-of-type::first-letter {
+    font-size: 3.6em;
+  }
+
+  .prose blockquote {
+    padding: 16px 16px 16px 18px;
+  }
+
+  .prose .md-pre {
+    padding: 16px;
+    font-size: 12.5px;
+  }
+}

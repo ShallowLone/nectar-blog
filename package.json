@@ -1,0 +1,19 @@
+{
+  "name": "nectar-blog",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NECTAR — an editorial fan-journal for PGR, Wuthering Waves, Genshin Impact, Honkai: Star Rail and Zenless Zone Zero. Built by a swarm of agents.",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "dev:api": "npm --prefix backend run dev",
+    "dev:web": "npm --prefix frontend run dev",
+    "seed": "npm --prefix backend run seed",
+    "export:static": "node --disable-warning=ExperimentalWarning scripts/export-static-data.mjs",
+    "build": "npm --prefix frontend run build",
+    "build:pages": "npm run export:static && npm --prefix frontend run build:pages",
+    "preview:pages": "node scripts/preview-pages.mjs",
+    "start": "npm --prefix backend start",
+    "test:api": "python3 qa/api_stability.py",
+    "test:e2e": "python3 qa/e2e_stability.py"
+  }
+}

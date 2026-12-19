@@ -1,0 +1,1347 @@
+{
+  "generatedAt": "2026-12-19T09:36:08.914Z",
+  "startedAt": "2026-12-19T09:36:06.981Z",
+  "project": "NECTAR",
+  "script": "qa/api_stability.py",
+  "mode": "self",
+  "environment": {
+    "python": "3.11.1",
+    "requests": "2.34.2",
+    "node": "v22.22.3",
+    "baseUrl": "http://127.0.0.1:8899",
+    "prodUrl": "http://localhost:8787",
+    "port": 8899,
+    "dbPath": "/tmp/nectar-qa-api/qa.db",
+    "subject": "API 稳定性测试（只测不改产品代码）",
+    "durationSeconds": 1.93,
+    "prodChecks": "http://localhost:8787"
+  },
+  "summary": {
+    "total": 116,
+    "passed": 116,
+    "failed": 0,
+    "groups": {
+      "S": {
+        "title": "测试环境准备（独立实例/seed）",
+        "total": 1,
+        "passed": 1,
+        "failed": 0
+      },
+      "A": {
+        "title": "生产只读：健康、静态/SPA 与数据同步",
+        "total": 7,
+        "passed": 7,
+        "failed": 0
+      },
+      "B": {
+        "title": "只读公共 API：Health / Games / Posts",
+        "total": 18,
+        "passed": 18,
+        "failed": 0
+      },
+      "C": {
+        "title": "Gallery",
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "D": {
+        "title": "点赞",
+        "total": 10,
+        "passed": 10,
+        "failed": 0
+      },
+      "E": {
+        "title": "评论",
+        "total": 11,
+        "passed": 11,
+        "failed": 0
+      },
+      "F": {
+        "title": "订阅",
+        "total": 7,
+        "passed": 7,
+        "failed": 0
+      },
+      "G": {
+        "title": "鉴权与 Studio CRUD",
+        "total": 39,
+        "passed": 39,
+        "failed": 0
+      },
+      "H": {
+        "title": "错误处理与安全",
+        "total": 6,
+        "passed": 6,
+        "failed": 0
+      },
+      "I": {
+        "title": "并发与负载",
+        "total": 6,
+        "passed": 6,
+        "failed": 0
+      },
+      "J": {
+        "title": "持久化与重启",
+        "total": 6,
+        "passed": 6,
+        "failed": 0
+      }
+    },
+    "failedChecks": []
+  },
+  "checks": [
+    {
+      "id": "S01",
+      "group": "S",
+      "name": "seed 脚本尊重 DB_PATH，临时库重置为干净种子（12 posts/5 comments/37 gallery/0 subscribers）",
+      "status": "PASS",
+      "expected": "{\"dbPath\": \"/tmp/nectar-qa-api/qa.db\", \"counts\": {\"posts\": 12, \"published\": 12, \"comments\": 5, \"gallery\": 37, \"subscribers\": 0}, \"seedOutputMentionsDb\": true}",
+      "actual": "{\"problems\": [], \"seedStdout\": \"NECTAR database seeded: /tmp/nectar-qa-api/qa.db\\n  posts: 12 (published) | comments: 5 | gallery: 37 rows\"}",
+      "durationMs": 2.01
+    },
+    {
+      "id": "A01",
+      "group": "A",
+      "name": "生产 /api/health 200 且字段/类型/计数自洽",
+      "status": "PASS",
+      "expected": "200 JSON；status=ok, service=nectar-api, uptime 数字>=0, timestamp ISO, database=connected, counts 六项数字且 published+drafts=posts",
+      "actual": "{\"http\": 200, \"error\": null, \"body\": {\"status\": \"ok\", \"service\": \"nectar-api\", \"version\": \"1.0.0\", \"uptime\": 287.29, \"timestamp\": \"2026-12-19T09:36:07.262Z\", \"database\": \"connected\", \"counts\": {\"posts\": 12, \"published\": 12, \"drafts\": 0, \"comments\": 5, \"gallery\": 37, \"subscribers\": 0}}}",
+      "durationMs": 2.81
+    },
+    {
+      "id": "A02",
+      "group": "A",
+      "name": "生产 GET / 返回 200 HTML",
+      "status": "PASS",
+      "expected": "200 text/html，含 <!doctype html> 与 <div id=\"root\">",
+      "actual": "{\"status\": 200, \"contentType\": \"text/html; charset=UTF-8\", \"body\": \"<!doctype html>\\n<html lang=\\\"en\\\">\\n  <head>\\n    <meta charset=\\\"UTF-8\\\" />\\n    <meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1.0\\\" />\\n    <meta name=\\\"theme-color\\\" content=\\\"#F3EDE2\\\" />\\n    <meta\\n      name=\\\"description\\\"\\n      content=\\\"NECTAR — Fie…(+535 chars)\"}",
+      "durationMs": 1.73
+    },
+    {
+      "id": "A03",
+      "group": "A",
+      "name": "生产 SPA 客户端路由回退 index.html（含随机不存在路径）",
+      "status": "PASS",
+      "expected": "全部 200 HTML 且与 / 返回同一 SPA index.html",
+      "actual": "{\"checked\": 5, \"failed\": []}",
+      "durationMs": 7.55
+    },
+    {
+      "id": "A04",
+      "group": "A",
+      "name": "生产 /api/nope 返回 JSON 404 而非 HTML",
+      "status": "PASS",
+      "expected": "404 application/json（非 HTML）",
+      "actual": "{\"status\": 404, \"contentType\": \"application/json; charset=utf-8\", \"body\": \"{\\\"error\\\":\\\"API endpoint not found\\\",\\\"code\\\":\\\"NOT_FOUND\\\"}\"}",
+      "durationMs": 1.13
+    },
+    {
+      "id": "A05",
+      "group": "A",
+      "name": "生产响应头无 x-powered-by 且有 nosniff/CORS",
+      "status": "PASS",
+      "expected": "无 x-powered-by；x-content-type-options=nosniff；存在 access-control-allow-origin",
+      "actual": "{\"cases\": [[\"/api/health\", true, {\"status\": 200, \"x-powered-by\": null, \"nosniff\": \"nosniff\", \"cors\": \"*\"}], [\"/journal\", true, {\"status\": 200, \"x-powered-by\": null, \"nosniff\": \"nosniff\", \"cors\": \"*\"}]], \"failed\": []}",
+      "durationMs": 2.38
+    },
+    {
+      "id": "A06",
+      "group": "A",
+      "name": "生产 8787 健康计数与 12 篇种子内容已同步最新契约（penacony 封面/内联图）",
+      "status": "PASS",
+      "expected": "{\"counts\": {\"posts\": 12, \"published\": 12, \"drafts\": 0, \"comments\": 5, \"gallery\": 37, \"subscribers\": 0}, \"postsChecked\": 12, \"penaconyCover\": \"/images/gallery/hsr-penacony.jpg\", \"penaconyInline\": \"![Acheron in the neon hush of Penacony](/images/gallery/hsr-acheron.jpg)\"}",
+      "actual": "{\"checked\": 12, \"penacony\": {\"cover\": \"/images/gallery/hsr-penacony.jpg\", \"inlineOk\": true}, \"problems\": [], \"problemCount\": 0}",
+      "durationMs": 13.49
+    },
+    {
+      "id": "A07",
+      "group": "A",
+      "name": "生产 /api/gallery 37 条及 ?game=hsr 与 shared/gallery.json 逐字段一致（真实标题/credit）",
+      "status": "PASS",
+      "expected": "{\"total\": 37, \"exactManifest\": true, \"hsrCount\": 7, \"hsrFiles\": [\"hsr-cover.jpg\", \"hsr-express.jpg\", \"hsr-penacony.jpg\", \"hsr-acheron.jpg\", \"hsr-firefly.jpg\", \"hsr-kafka.jpg\", \"hsr-march.jpg\"], \"spotTitles\": true}",
+      "actual": "{\"problems\": [], \"problemCount\": 0, \"spot\": {\"pgr-cover.jpg\": {\"title\": \"Dusk on the Broken Overpass\", \"credit\": \"Kuro Games / Punishing: Gray Raven\"}, \"wuwa-cover.jpg\": {\"title\": \"The Cast Before the Lament\", \"credit\": \"Kuro Games / Wuthering Waves\"}, \"hsr-penacony.jpg\": {\"title\": \"Golden Hour over Penacony\", \"credit\": \"Wallpaper Abyss · HoYoverse\"}, \"hsr-acheron.jpg\": {\"title\": \"Acheron: Violet Stillness\", \"credit\": \"Wallpaper Abyss · HoYoverse\"}}}",
+      "durationMs": 2.78
+    },
+    {
+      "id": "B01",
+      "group": "B",
+      "name": "独立实例 /api/health 返回精确种子计数（12/12/0/5/37/0）",
+      "status": "PASS",
+      "expected": "{\"http\": 200, \"counts\": {\"posts\": 12, \"published\": 12, \"drafts\": 0, \"comments\": 5, \"gallery\": 37, \"subscribers\": 0}, \"uptime\": \"number>=0\", \"timestamp\": \"ISO\"}",
+      "actual": "{\"http\": 200, \"error\": null, \"counts\": {\"posts\": 12, \"published\": 12, \"drafts\": 0, \"comments\": 5, \"gallery\": 37, \"subscribers\": 0}, \"uptime\": 0.16, \"timestamp\": \"2026-12-19T09:36:07.293Z\"}",
+      "durationMs": 2.31
+    },
+    {
+      "id": "B02",
+      "group": "B",
+      "name": "/api/games 返回 5 个游戏、规范字段与 postCount（总和 12）",
+      "status": "PASS",
+      "expected": "{\"count\": 5, \"postCounts\": {\"pgr\": 3, \"wuwa\": 3, \"genshin\": 2, \"hsr\": 2, \"zzz\": 2}, \"sum\": 12, \"canonical fields\": \"exact\"}",
+      "actual": "{\"problems\": [], \"items\": [{\"id\": \"pgr\", \"name\": \"Punishing: Gray Raven\", \"shortName\": \"PGR\", \"studio\": \"Kuro Games\", \"year\": 2019, \"color\": \"#E5484D\", \"tagline\": \"Tenderness at the end of the world.\", \"description\": \"Humanity watches a frozen, ruined Earth from the orbital station Babylonia while Constructs and their Commandants fight the Punishing virus. Fast, exact action with a surprisingly warm heart.\", \"postCount\": 3}, {\"id\": \"wuwa\", \"name\": \"Wuthering Waves\", \"shortName\": \"WuWa\", \"studio\": \"Kuro Games\", \"year\": 2024, \"color\": \"#1E9E8A\", \"tagline\": \"A coastline that keeps its own pace.\", \"description\": \"An amnesiac Rover crosses Solaris-3 with a gift for resonance, parrying Tacet Disco…(+1336 chars)",
+      "durationMs": 1.57
+    },
+    {
+      "id": "B03",
+      "group": "B",
+      "name": "/api/posts 默认 12 篇、形状完整、仅 published、按 createdAt 倒序",
+      "status": "PASS",
+      "expected": "12 篇 published、createdAt 倒序、PostSummary 形状完整、commentCount 正确",
+      "actual": "{\"problems\": [], \"slugs\": [\"the-long-winter-of-babylonia\", \"beyond-the-tides-wuthering-waves\", \"penacony-after-dark\", \"the-quiet-radicalism-of-teyvat\", \"new-eridu-style-guide\", \"gray-raven-crew-field-guide\", \"combat-as-choreography\", \"seven-tracks-for-the-astral-express\", \"teyvats-table\", \"ridu-after-hours\", \"crimson-weave-and-other-reasons\", \"the-shorekeepers-garden\"]}",
+      "durationMs": 1.9
+    },
+    {
+      "id": "B04",
+      "group": "B",
+      "name": "分页 limit/offset 组合与 total 正确",
+      "status": "PASS",
+      "expected": "各 limit/offset 组合返回对应切片、total 恒为 12、响应 limit/offset 回显",
+      "actual": "{\"cases\": 7, \"problems\": []}",
+      "durationMs": 10.04
+    },
+    {
+      "id": "B05",
+      "group": "B",
+      "name": "limit 边界（0/1/50/999/负数/非数字/空）合理 clamp 或默认",
+      "status": "PASS",
+      "expected": "limit clamp 到 1–50，非法/空回退 12，非整数截断，均不 500",
+      "actual": "{\"cases\": 8, \"problems\": []}",
+      "durationMs": 9.55
+    },
+    {
+      "id": "B06",
+      "group": "B",
+      "name": "offset 边界（负数/非法/超大）合理 clamp 且不 500",
+      "status": "PASS",
+      "expected": "offset 负数/非数字回退 0，超过 total 返回空数组且 200",
+      "actual": "{\"cases\": 6, \"problems\": []}",
+      "durationMs": 7.19
+    },
+    {
+      "id": "B07",
+      "group": "B",
+      "name": "sort=latest/popular/quick/未知值 排序断言",
+      "status": "PASS",
+      "expected": "{\"popular\": [\"the-long-winter-of-babylonia\", \"beyond-the-tides-wuthering-waves\", \"penacony-after-dark\", \"the-quiet-radicalism-of-teyvat\", \"new-eridu-style-guide\", \"combat-as-choreography\", \"gray-raven-crew-field-guide\", \"seven-tracks-for-the-astral-express\", \"teyvats-table\", \"the-shorekeepers-garden\", \"ridu-after-hours\", \"crimson-weave-and-other-reasons\"], \"quick\": [\"seven-tracks-for-the-astral-express\", \"teyvats-table\", \"crimson-weave-and-other-reasons\", \"new-eridu-style-guide\", \"gray-raven-crew-field-guide\", \"ridu-after-hours\", \"the-shorekeepers-garden\", \"penacony-after-dark\", \"the-quiet-radicalism-of-teyvat\", \"combat-as-choreography\", \"beyond-the-tides-wuthering-waves\", \"the-long-winter-o…(+44 chars)",
+      "actual": "{\"problems\": []}",
+      "durationMs": 5.0
+    },
+    {
+      "id": "B08",
+      "group": "B",
+      "name": "game= 过滤每个游戏 2/3 篇，未知 game 返回 200 空数组",
+      "status": "PASS",
+      "expected": "{\"perGame\": {\"pgr\": 3, \"wuwa\": 3, \"genshin\": 2, \"hsr\": 2, \"zzz\": 2}, \"sum\": 12, \"unknown\": \"200 empty\"}",
+      "actual": "{\"problems\": []}",
+      "durationMs": 6.91
+    },
+    {
+      "id": "B09",
+      "group": "B",
+      "name": "tag= 大小写不敏感精确匹配，无结果返回空数组",
+      "status": "PASS",
+      "expected": "tag 大小写不敏感、精确匹配（cul 不应匹配 Culture）",
+      "actual": "{\"checks\": 7, \"problems\": []}",
+      "durationMs": 8.23
+    },
+    {
+      "id": "B10a",
+      "group": "B",
+      "name": "q= 搜索标题/摘要/正文/标签/作者且大小写不敏感",
+      "status": "PASS",
+      "expected": "q 对标题/摘要/正文/标签/作者大小写不敏感，结果集合与契约语义一致",
+      "actual": "{\"cases\": 8, \"coverage\": {\"title\": true, \"author\": true, \"tags\": true}, \"problems\": []}",
+      "durationMs": 28.62
+    },
+    {
+      "id": "B10b",
+      "group": "B",
+      "name": "q= 仅命中正文的搜索（动态选取正文独有词）",
+      "status": "PASS",
+      "expected": "{\"word\": \"overrun\", \"slugs\": [\"the-long-winter-of-babylonia\"]}",
+      "actual": "{\"http\": 200, \"slugs\": [\"the-long-winter-of-babylonia\"], \"total\": 1}",
+      "durationMs": 1.77
+    },
+    {
+      "id": "B10c",
+      "group": "B",
+      "name": "q= 特殊字符（%/​_/'/JSON 结构字符/unicode/纯空格/超长/注入）不 500 不注入且语义精确",
+      "status": "PASS",
+      "expected": "特殊字符均 200 JSON、无 500/注入；%、_、' 等按字面匹配；q=\" 与 JSON 片段 [\"/ \"]/ \",\" 精确 0；[ ] , 命中结果等于全字段真值（不因 JSON 结构误命中全库）；纯空格=默认 12 篇；超长不 500",
+      "actual": "{\"problems\": [], \"notes\": {\"\\\"\": {\"http\": 200, \"total\": 0, \"expectedTotal\": 0, \"slugs\": []}, \"[\": {\"http\": 200, \"total\": 6, \"expectedTotal\": 6, \"slugs\": [\"the-long-winter-of-babylonia\", \"beyond-the-tides-wuthering-waves\", \"penacony-after-dark\", \"the-quiet-radicalism-of-teyvat\", \"new-eridu-style-guide\", \"teyvats-table\"]}, \"]\": {\"http\": 200, \"total\": 6, \"expectedTotal\": 6, \"slugs\": [\"the-long-winter-of-babylonia\", \"beyond-the-tides-wuthering-waves\", \"penacony-after-dark\", \"the-quiet-radicalism-of-teyvat\", \"new-eridu-style-guide\", \"teyvats-table\"]}, \",\": {\"http\": 200, \"total\": 12, \"expectedTotal\": 12, \"slugs\": [\"the-long-winter-of-babylonia\", \"beyond-the-tides-wuthering-waves\", \"penacony-after-…(+534 chars)",
+      "durationMs": 27.24
+    },
+    {
+      "id": "B10d",
+      "group": "B",
+      "name": "q= 仅命中摘要的搜索（动态选取摘要独有词）",
+      "status": "PASS",
+      "expected": "{\"word\": \"commandants\", \"slugs\": [\"the-long-winter-of-babylonia\"]}",
+      "actual": "{\"http\": 200, \"slugs\": [\"the-long-winter-of-babylonia\"], \"total\": 1}",
+      "durationMs": 2.47
+    },
+    {
+      "id": "B10e",
+      "group": "B",
+      "name": "q= 标签文字搜索保持正常（Cover/story→post1 标签，Penacony→penacony-after-dark）",
+      "status": "PASS",
+      "expected": "{\"Cover Story\": [\"the-long-winter-of-babylonia\"], \"Cover/story 必含 post1\": true, \"Penacony 必含 penacony-after-dark\": true, \"post1_cover_tag_only\": true}",
+      "actual": "{\"penacony_tags\": [\"Travelogue\", \"Penacony\", \"HSR\"], \"post1_tags\": [\"Cover Story\", \"Narrative\", \"PGR\"], \"problems\": []}",
+      "durationMs": 6.35
+    },
+    {
+      "id": "B11",
+      "group": "B",
+      "name": "12 个 slug 详情 200 且字段/正文 Markdown/内联图匹配契约",
+      "status": "PASS",
+      "expected": "12 个 slug 全部 200；字段/标签/封面/作者/readTime/featured/计数匹配契约；正文含 Markdown（≥3 个 ##、引用、列表）；1–5 含指定内联图",
+      "actual": "{\"checked\": 12, \"problems\": []}",
+      "durationMs": 13.83
+    },
+    {
+      "id": "B12",
+      "group": "B",
+      "name": "GET 详情不修改 views/likes",
+      "status": "PASS",
+      "expected": "{\"views\": 864, \"unchanged\": true}",
+      "actual": "{\"views1\": 864, \"views2\": 864}",
+      "durationMs": 2.91
+    },
+    {
+      "id": "B13",
+      "group": "B",
+      "name": "未知 slug 详情返回 JSON 404",
+      "status": "PASS",
+      "expected": "{\"http\": 404, \"code\": \"POST_NOT_FOUND\", \"contentType\": \"application/json\"}",
+      "actual": "{\"status\": 404, \"contentType\": \"application/json; charset=utf-8\", \"body\": \"{\\\"error\\\":\\\"Post not found\\\",\\\"code\\\":\\\"POST_NOT_FOUND\\\"}\"}",
+      "durationMs": 1.28
+    },
+    {
+      "id": "B14",
+      "group": "B",
+      "name": "组合筛选：q/game/tag/sort/limit/offset 联合生效",
+      "status": "PASS",
+      "expected": "组合筛选（game+tag+sort+分页、q+game+sort、q+game+tag、冲突组合为空）结果与 total 正确",
+      "actual": "{\"cases\": 4, \"problems\": []}",
+      "durationMs": 5.05
+    },
+    {
+      "id": "C01",
+      "group": "C",
+      "name": "/api/gallery 默认 37 条且形状/排序/src 与 manifest 一致（预期 37）",
+      "status": "PASS",
+      "expected": "{\"total\": 37, \"shape\": \"GalleryItem 全字段\", \"srcPrefix\": \"/images/gallery/\", \"sort\": \"order ASC, id ASC\"}",
+      "actual": "{\"total\": 37, \"problems\": [], \"problemCount\": 0}",
+      "durationMs": 1.71
+    },
+    {
+      "id": "C02",
+      "group": "C",
+      "name": "Gallery game 过滤每个 7–8 条，未知 game 返回空",
+      "status": "PASS",
+      "expected": "{\"perGame\": {\"pgr\": 8, \"wuwa\": 8, \"genshin\": 7, \"hsr\": 7, \"zzz\": 7}, \"unknown\": \"200 []\"}",
+      "actual": "{\"problems\": []}",
+      "durationMs": 6.37
+    },
+    {
+      "id": "C03",
+      "group": "C",
+      "name": "Gallery featured=true 仅返回 featured 条目且顺序一致",
+      "status": "PASS",
+      "expected": "{\"total\": 6, \"allFeatured\": true}",
+      "actual": "{\"http\": 200, \"total\": 6, \"ids\": [1, 9, 14, 17, 24, 31]}",
+      "durationMs": 1.08
+    },
+    {
+      "id": "C04",
+      "group": "C",
+      "name": "Gallery game+featured 组合过滤正确",
+      "status": "PASS",
+      "expected": "{\"perGameFeatured\": {\"pgr\": 1, \"wuwa\": 2, \"genshin\": 1, \"hsr\": 1, \"zzz\": 1}}",
+      "actual": "{\"problems\": []}",
+      "durationMs": 5.12
+    },
+    {
+      "id": "C05",
+      "group": "C",
+      "name": "Gallery 未知 game+featured 返回 200 空结果",
+      "status": "PASS",
+      "expected": "{\"http\": 200, \"total\": 0, \"items\": []}",
+      "actual": "{\"status\": 200, \"contentType\": \"application/json; charset=utf-8\", \"body\": \"{\\\"items\\\":[],\\\"total\\\":0}\"}",
+      "durationMs": 0.97
+    },
+    {
+      "id": "D01",
+      "group": "D",
+      "name": "缺少/空 clientId → 400 VALIDATION_ERROR（fields.clientId）",
+      "status": "PASS",
+      "expected": "400 VALIDATION_ERROR fields.clientId，likes 保持 0",
+      "actual": "{\"problems\": []}",
+      "durationMs": 3.49
+    },
+    {
+      "id": "D02",
+      "group": "D",
+      "name": "clientId 过短（5 字符/trim 后 3 字符）→ 400",
+      "status": "PASS",
+      "expected": "400 VALIDATION_ERROR",
+      "actual": "{\"problems\": []}",
+      "durationMs": 3.28
+    },
+    {
+      "id": "D03",
+      "group": "D",
+      "name": "clientId 过长（81 字符）→ 400",
+      "status": "PASS",
+      "expected": "400 VALIDATION_ERROR",
+      "actual": "{\"problems\": []}",
+      "durationMs": 2.23
+    },
+    {
+      "id": "D04",
+      "group": "D",
+      "name": "clientId 非字符串（数字/数组/null/对象/布尔）→ 400",
+      "status": "PASS",
+      "expected": "400 VALIDATION_ERROR，无点赞写入",
+      "actual": "{\"problems\": []}",
+      "durationMs": 6.89
+    },
+    {
+      "id": "D05",
+      "group": "D",
+      "name": "未知 slug 点赞 → 404 JSON",
+      "status": "PASS",
+      "expected": "{\"http\": 404, \"code\": \"POST_NOT_FOUND\"}",
+      "actual": "{\"status\": 404, \"contentType\": \"application/json; charset=utf-8\", \"body\": \"{\\\"error\\\":\\\"Post not found\\\",\\\"code\\\":\\\"POST_NOT_FOUND\\\"}\"}",
+      "durationMs": 1.27
+    },
+    {
+      "id": "D06",
+      "group": "D",
+      "name": "draft slug 点赞 → 404 且草稿计数不变",
+      "status": "PASS",
+      "expected": "{\"http\": 404, \"code\": \"POST_NOT_FOUND\", \"draftLikes\": 0}",
+      "actual": "{\"http\": 404, \"body\": {\"error\": \"Post not found\", \"code\": \"POST_NOT_FOUND\"}, \"draftLikes\": 0}",
+      "durationMs": 2.59
+    },
+    {
+      "id": "D07",
+      "group": "D",
+      "name": "首次点赞 liked:true 且 likes+1（响应/详情/列表联动、类型正确）",
+      "status": "PASS",
+      "expected": "{\"liked\": true, \"likes\": 1, \"detailLikes\": 1, \"listLikes\": 1}",
+      "actual": "{\"http\": 200, \"body\": {\"liked\": true, \"likes\": 1}, \"detailLikes\": 1, \"listLikes\": 1, \"err\": null}",
+      "durationMs": 3.71
+    },
+    {
+      "id": "D08",
+      "group": "D",
+      "name": "再次同 clientId 取消点赞 liked:false 且 likes 还原 0",
+      "status": "PASS",
+      "expected": "{\"liked\": false, \"likes\": 0, \"detailLikes\": 0}",
+      "actual": "{\"http\": 200, \"body\": {\"liked\": false, \"likes\": 0}, \"detailLikes\": 0}",
+      "durationMs": 2.3
+    },
+    {
+      "id": "D09",
+      "group": "D",
+      "name": "A/B/C 不同 clientId 独立累加点赞（+3）",
+      "status": "PASS",
+      "expected": "A/B/C 三个不同 clientId 依次点赞 → likes 1/2/3，详情 likes=3",
+      "actual": "{\"problems\": []}",
+      "durationMs": 4.79
+    },
+    {
+      "id": "D10",
+      "group": "D",
+      "name": "依次取消点赞还原 0 且互不影响（DB 行清理）",
+      "status": "PASS",
+      "expected": "依次取消后 likes 2→1→0，互不影响；DB post_likes 行数=0",
+      "actual": "{\"problems\": []}",
+      "durationMs": 5.19
+    },
+    {
+      "id": "E01",
+      "group": "E",
+      "name": "种子评论：post1=2、post2=2、post3=1，按时间倒序且形状正确",
+      "status": "PASS",
+      "expected": "{\"post1\": \"2 条（Mono 最新、Aster）\", \"post2\": \"2 条（Wren 最新、Kite）\", \"post3\": \"1 条（Halo）\", \"order\": \"createdAt DESC\"}",
+      "actual": "{\"problems\": []}",
+      "durationMs": 3.4
+    },
+    {
+      "id": "E02",
+      "group": "E",
+      "name": "无评论帖返回空列表；未知/草稿 slug 评论列表 → 404",
+      "status": "PASS",
+      "expected": "无评论帖 200 空；未知/草稿 slug 404 POST_NOT_FOUND",
+      "actual": "{\"problems\": []}",
+      "durationMs": 2.93
+    },
+    {
+      "id": "E03",
+      "group": "E",
+      "name": "合法评论 201、author/body 两端空格被 trim、列表出现且 commentCount=1",
+      "status": "PASS",
+      "expected": "{\"http\": 201, \"comment\": {\"author\": \"QA Tester\", \"body\": \"A perfectly valid comment for stability testing.\"}, \"listTotal\": 1, \"commentCount\": 1}",
+      "actual": "{\"http\": 201, \"body\": {\"comment\": {\"id\": 6, \"postSlug\": \"qa-api-fixture-1219173607260\", \"author\": \"QA Tester\", \"body\": \"A perfectly valid comment for stability testing.\", \"createdAt\": \"2026-12-19T09:36:07.504Z\"}}, \"list\": {\"items\": [{\"id\": 6, \"postSlug\": \"qa-api-fixture-1219173607260\", \"author\": \"QA Tester\", \"body\": \"A perfectly valid comment for stability testing.\", \"createdAt\": \"2026-12-19T09:36:07.504Z\"}], \"total\": 1}, \"commentCount\": 1, \"err\": null}",
+      "durationMs": 3.52
+    },
+    {
+      "id": "E04",
+      "group": "E",
+      "name": "新评论创建 201 并按时间/id 倒序排在最前",
+      "status": "PASS",
+      "expected": "{\"http\": 201, \"order\": \"newest first (Second Reader 在前)\", \"total\": 2}",
+      "actual": "{\"http\": 201, \"ids\": [7, 6], \"total\": 2}",
+      "durationMs": 24.88
+    },
+    {
+      "id": "E05",
+      "group": "E",
+      "name": "评论 author/body 缺失、空或过短 → 400 VALIDATION_ERROR",
+      "status": "PASS",
+      "expected": "缺失/空字符串/过短 → 400 VALIDATION_ERROR 且带 fields.author/body；评论数不变",
+      "actual": "{\"problems\": []}",
+      "durationMs": 6.94
+    },
+    {
+      "id": "E06",
+      "group": "E",
+      "name": "评论 author>40 或 body>800 → 400 且 fields 指明字段",
+      "status": "PASS",
+      "expected": "author>40 / body>800 → 400 VALIDATION_ERROR 且带 fields；评论数不变",
+      "actual": "{\"problems\": []}",
+      "durationMs": 3.26
+    },
+    {
+      "id": "E07",
+      "group": "E",
+      "name": "评论纯空白/非字符串 → 400 且 fields 指明字段",
+      "status": "PASS",
+      "expected": "纯空白/非字符串 → 400 VALIDATION_ERROR 且带 fields；评论数不变",
+      "actual": "{\"problems\": []}",
+      "durationMs": 7.23
+    },
+    {
+      "id": "E08",
+      "group": "E",
+      "name": "评论最大合法边界（author 40、body 800、带首尾空格）→ 201",
+      "status": "PASS",
+      "expected": "{\"http\": 201, \"trimmedAuthorLen\": 40, \"trimmedBodyLen\": 800, \"total\": 3, \"commentCount\": 3}",
+      "actual": "{\"http\": 201, \"authorLen\": 40, \"bodyLen\": 800, \"total\": 3, \"commentCount\": 3}",
+      "durationMs": 3.44
+    },
+    {
+      "id": "E09",
+      "group": "E",
+      "name": "未知/草稿 slug 创建评论 → 404 JSON",
+      "status": "PASS",
+      "expected": "未知/草稿 slug → 404 POST_NOT_FOUND",
+      "actual": "{\"problems\": []}",
+      "durationMs": 2.19
+    },
+    {
+      "id": "E10",
+      "group": "E",
+      "name": "XSS payload 原样存取（API 层不执行/不改写，JSON 响应）",
+      "status": "PASS",
+      "expected": "{\"http\": 201, \"storedBody\": \"<script>alert(1)</script><img src=x onerror=\\\"alert(2)\\\">\", \"listTotal\": 4, \"commentCount\": 4}",
+      "actual": "{\"http\": 201, \"body\": {\"id\": 9, \"postSlug\": \"qa-api-fixture-1219173607260\", \"author\": \"QA XSS\", \"body\": \"<script>alert(1)</script><img src=x onerror=\\\"alert(2)\\\">\", \"createdAt\": \"2026-12-19T09:36:07.555Z\"}, \"listTotal\": 4, \"commentCount\": 4}",
+      "durationMs": 3.16
+    },
+    {
+      "id": "E11",
+      "group": "E",
+      "name": "评论不影响其他文章，health/list 计数一致",
+      "status": "PASS",
+      "expected": "其他文章评论数不变；health comments=5+4=9, posts=14, published=13, drafts=1, subscribers=0",
+      "actual": "{\"problems\": []}",
+      "durationMs": 6.21
+    },
+    {
+      "id": "F01",
+      "group": "F",
+      "name": "初始 /api/subscribers/count 为 0（数字）",
+      "status": "PASS",
+      "expected": "{\"http\": 200, \"count\": 0}",
+      "actual": "{\"status\": 200, \"contentType\": \"application/json; charset=utf-8\", \"body\": \"{\\\"count\\\":0}\"}",
+      "durationMs": 1.07
+    },
+    {
+      "id": "F02",
+      "group": "F",
+      "name": "合法新邮箱 201 alreadySubscribed:false 且 count 自增到 1",
+      "status": "PASS",
+      "expected": "{\"http\": 201, \"body\": {\"ok\": true, \"alreadySubscribed\": false}, \"count\": 1}",
+      "actual": "{\"http\": 201, \"body\": {\"ok\": true, \"alreadySubscribed\": false}, \"count\": 1}",
+      "durationMs": 2.37
+    },
+    {
+      "id": "F03",
+      "group": "F",
+      "name": "同邮箱重复提交 200 alreadySubscribed:true 且 count 不重复增加",
+      "status": "PASS",
+      "expected": "{\"http\": 200, \"body\": {\"ok\": true, \"alreadySubscribed\": true}, \"count\": 1}",
+      "actual": "{\"http\": 200, \"body\": {\"ok\": true, \"alreadySubscribed\": true}, \"count\": 1}",
+      "durationMs": 2.38
+    },
+    {
+      "id": "F04",
+      "group": "F",
+      "name": "邮箱大小写与首尾空格变体判重（200 alreadySubscribed:true）",
+      "status": "PASS",
+      "expected": "大小写/首尾空格变体均 200 alreadySubscribed:true，count 仍为 1",
+      "actual": "{\"problems\": []}",
+      "durationMs": 4.09
+    },
+    {
+      "id": "F05",
+      "group": "F",
+      "name": "非法邮箱（无 @/无域名/空格/空/>254/非字符串）→ 400 VALIDATION_ERROR",
+      "status": "PASS",
+      "expected": "无 @/无域名/内部空格/空/纯空白/>254 字符/非字符串 → 400 VALIDATION_ERROR fields.email；count 不变",
+      "actual": "{\"cases\": 11, \"problems\": []}",
+      "durationMs": 11.9
+    },
+    {
+      "id": "F06",
+      "group": "F",
+      "name": "第二个邮箱规范化后 201、重复 200，count 递增到 2",
+      "status": "PASS",
+      "expected": "第二个邮箱（带空格/混合大小写）201，重复小写 200，count=2",
+      "actual": "{\"problems\": []}",
+      "durationMs": 3.03
+    },
+    {
+      "id": "F07",
+      "group": "F",
+      "name": "/api/subscribers/count 与 health counts.subscribers 一致（=2）",
+      "status": "PASS",
+      "expected": "{\"count\": {\"count\": 2}, \"healthCounts\": {\"posts\": 14, \"published\": 13, \"drafts\": 1, \"comments\": 9, \"gallery\": 37, \"subscribers\": 2}}",
+      "actual": "{\"countBody\": {\"count\": 2}, \"healthCounts\": {\"posts\": 14, \"published\": 13, \"drafts\": 1, \"comments\": 9, \"gallery\": 37, \"subscribers\": 2}}",
+      "durationMs": 1.88
+    },
+    {
+      "id": "G01",
+      "group": "G",
+      "name": "错误密码登录 → 401 INVALID_CREDENTIALS",
+      "status": "PASS",
+      "expected": "{\"http\": 401, \"code\": \"INVALID_CREDENTIALS\", \"token\": \"absent\"}",
+      "actual": "{\"status\": 401, \"contentType\": \"application/json; charset=utf-8\", \"body\": \"{\\\"error\\\":\\\"Invalid passphrase\\\",\\\"code\\\":\\\"INVALID_CREDENTIALS\\\"}\"}",
+      "durationMs": 1.05
+    },
+    {
+      "id": "G02",
+      "group": "G",
+      "name": "空/非字符串/缺失密码 → 400 或 401 且不返回 token",
+      "status": "PASS",
+      "expected": "空/非字符串/缺失密码 → 400 或 401 JSON 且不发 token",
+      "actual": "{\"problems\": []}",
+      "durationMs": 4.21
+    },
+    {
+      "id": "G03",
+      "group": "G",
+      "name": "默认密码 honeycomb 登录 200，返回 token/expiresAt/role",
+      "status": "PASS",
+      "expected": "{\"http\": 200, \"token\": \"非空字符串\", \"role\": \"editor\", \"expiresAt\": \"约 12 小时后\"}",
+      "actual": "{\"http\": 200, \"role\": \"editor\", \"expiresAt\": \"2026-12-19T21:36:07.000Z\", \"expiresInSeconds\": 43199.4, \"token\": \"eyJzdWIiOiJlZGl0b3IiLCJyb2xlIjoiZWRpdG9y…(+92 chars)\"}",
+      "durationMs": 1.43
+    },
+    {
+      "id": "G04",
+      "group": "G",
+      "name": "/api/auth/me 携带 Bearer token → 200 且字段一致",
+      "status": "PASS",
+      "expected": "{\"http\": 200, \"body\": {\"authenticated\": true, \"role\": \"editor\", \"expiresAt\": \"2026-12-19T21:36:07.000Z\"}}",
+      "actual": "{\"status\": 200, \"contentType\": \"application/json; charset=utf-8\", \"body\": \"{\\\"authenticated\\\":true,\\\"role\\\":\\\"editor\\\",\\\"expiresAt\\\":\\\"2026-12-19T21:36:07.000Z\\\"}\"}",
+      "durationMs": 1.45
+    },
+    {
+      "id": "G05",
+      "group": "G",
+      "name": "缺失/乱码/篡改签名/错误密钥/过期/错误角色 token → 401",
+      "status": "PASS",
+      "expected": "缺失/乱码/篡改签名/错误密钥/过期/错误角色 token → 全部 401 JSON",
+      "actual": "{\"cases\": 11, \"problems\": []}",
+      "durationMs": 16.6
+    },
+    {
+      "id": "G06",
+      "group": "G",
+      "name": "管理接口与写接口未授权全部 401 且无副作用",
+      "status": "PASS",
+      "expected": "9 个未授权请求全部 401 JSON；种子文章未被改写/删除；admin total 仍为 14",
+      "actual": "{\"cases\": 9, \"problems\": []}",
+      "durationMs": 13.82
+    },
+    {
+      "id": "G07",
+      "group": "G",
+      "name": "GET /api/admin/posts 包含所有状态并按 updatedAt 倒序",
+      "status": "PASS",
+      "expected": "{\"total\": 14, \"includes\": \"12 seed + fixture + draft，状态含 draft/published，updatedAt DESC\"}",
+      "actual": "{\"problems\": [], \"top3\": [[\"qa-api-draft-1219173607260\", \"draft\", \"2026-12-19T09:36:07.460Z\"], [\"qa-api-fixture-1219173607260\", \"published\", \"2026-12-19T09:36:07.458Z\"], [\"the-long-winter-of-babylonia\", \"published\", \"2026-12-18T09:00:00.000Z\"]]}",
+      "durationMs": 1.58
+    },
+    {
+      "id": "G08",
+      "group": "G",
+      "name": "文档：草稿不出现在公共列表、详情 404，admin 可见",
+      "status": "PASS",
+      "expected": "{\"publicTotal\": 13, \"draftInPublic\": false, \"draftDetail\": 404, \"fixtureInPublic\": true}",
+      "actual": "{\"problems\": []}",
+      "durationMs": 2.88
+    },
+    {
+      "id": "G09",
+      "group": "G",
+      "name": "POST 最小必填创建：201、slug 派生、draft 及全部默认值、trim、草稿隔离",
+      "status": "PASS",
+      "expected": "{\"slug\": \"qa-minimal-dispatch-1219173607260\", \"title\": \"QA Minimal Dispatch 1219173607260\", \"excerpt\": \"A short excerpt for the minimal dispatch test.\", \"body\": \"## Section\\n\\nMinimal body content for QA dispatch creation checks. ## Section\\n\\nMinimal body content for QA dispatch creation checks.\", \"game\": \"wuwa\", \"status\": \"draft\", \"tags\": [], \"cover\": \"/images/gallery/wuwa-cover.jpg\", \"coverAlt\": \"QA Minimal Dispatch 1219173607260\", \"author\": \"Nectar Desk\", \"authorRole\": \"Contributor\", \"readTime\": 5, \"featured\": false, \"views\": 0, \"likes\": 0, \"commentCount\": 0, \"createdAt=updatedAt\": true, \"draftPublic\": \"404/不在列表\", \"draftAdmin\": \"可见\"}",
+      "actual": "{\"problems\": [], \"post\": {\"id\": 15, \"slug\": \"qa-minimal-dispatch-1219173607260\", \"title\": \"QA Minimal Dispatch 1219173607260\", \"excerpt\": \"A short excerpt for the minimal dispatch test.\", \"cover\": \"/images/gallery/wuwa-cover.jpg\", \"coverAlt\": \"QA Minimal Dispatch 1219173607260\", \"game\": \"wuwa\", \"tags\": [], \"author\": \"Nectar Desk\", \"authorRole\": \"Contributor\", \"readTime\": 5, \"status\": \"draft\", \"featured\": false, \"createdAt\": \"2026-12-19T09:36:07.635Z\", \"updatedAt\": \"2026-12-19T09:36:07.635Z\", \"views\": 0, \"likes\": 0, \"commentCount\": 0, \"body\": \"## Section\\n\\nMinimal body content for QA dispatch creation checks. ## Section\\n\\nMinimal body content for QA dispatch creation checks.\"}}",
+      "durationMs": 6.47
+    },
+    {
+      "id": "G10",
+      "group": "G",
+      "name": "显式重复 slug 创建 → 409 SLUG_TAKEN 且不新增文章",
+      "status": "PASS",
+      "expected": "{\"http\": 409, \"code\": \"SLUG_TAKEN\", \"totalUnchanged\": 15}",
+      "actual": "{\"http\": 409, \"body\": {\"error\": \"Slug already exists\", \"code\": \"SLUG_TAKEN\", \"fields\": {\"slug\": \"Slug already exists\"}}, \"before\": 15, \"after\": 15}",
+      "durationMs": 4.39
+    },
+    {
+      "id": "G11",
+      "group": "G",
+      "name": "不传 slug 派生重复自动追加 -2/-3",
+      "status": "PASS",
+      "expected": "{\"slugs\": [\"qa-suffix-collision-1219173607260\", \"qa-suffix-collision-1219173607260-2\", \"qa-suffix-collision-1219173607260-3\"]}",
+      "actual": "{\"slugs\": [\"qa-suffix-collision-1219173607260\", \"qa-suffix-collision-1219173607260-2\", \"qa-suffix-collision-1219173607260-3\"], \"problems\": []}",
+      "durationMs": 4.76
+    },
+    {
+      "id": "G12",
+      "group": "G",
+      "name": "非法 slug（大写/空格/下划线/连字符/超长/非字符串）→ 400",
+      "status": "PASS",
+      "expected": "大写/空格/下划线/前导或双连字符/超长/非字符串 slug → 400 VALIDATION_ERROR fields.slug",
+      "actual": "{\"cases\": 7, \"problems\": []}",
+      "durationMs": 11.82
+    },
+    {
+      "id": "G13a",
+      "group": "G",
+      "name": "必填字段缺失/空 → 400 且 fields 含 title/excerpt/body/game",
+      "status": "PASS",
+      "expected": "缺少/空 title/excerpt/body/game → 400 fields 含四个键，不新增文章",
+      "actual": "{\"problems\": []}",
+      "durationMs": 5.48
+    },
+    {
+      "id": "G13b",
+      "group": "G",
+      "name": "超长与非法枚举（title/excerpt/body/game/readTime/tags/cover/coverAlt/author/authorRole/status/featured）→ 400 fields",
+      "status": "PASS",
+      "expected": "超长/非法枚举批量请求 → 400 fields 覆盖 12 个字段键；不新增文章",
+      "actual": "{\"problems\": [], \"batch1Fields\": [\"author\", \"authorRole\", \"body\", \"cover\", \"coverAlt\", \"excerpt\", \"featured\", \"game\", \"readTime\", \"status\", \"tags\", \"title\"], \"batch2Fields\": [\"author\", \"authorRole\", \"body\", \"cover\", \"excerpt\", \"featured\", \"game\", \"readTime\", \"status\", \"tags\", \"title\"]}",
+      "durationMs": 5.77
+    },
+    {
+      "id": "G13c",
+      "group": "G",
+      "name": "非字符串/错误类型字段批量 → 400 且 fields 全键",
+      "status": "PASS",
+      "expected": "全部非字符串类型 → 400 fields 覆盖 12 个键",
+      "actual": "{\"problems\": [], \"fields\": [\"author\", \"authorRole\", \"body\", \"cover\", \"coverAlt\", \"excerpt\", \"featured\", \"game\", \"readTime\", \"status\", \"tags\", \"title\"]}",
+      "durationMs": 4.29
+    },
+    {
+      "id": "G13d",
+      "group": "G",
+      "name": "tags 元素级非法（空/纯空白/非字符串/>24）→ 400 fields.tags",
+      "status": "PASS",
+      "expected": "tags 含空/纯空白/非字符串/超 24 字符元素 → 400 fields.tags",
+      "actual": "{\"problems\": []}",
+      "durationMs": 6.74
+    },
+    {
+      "id": "G13e",
+      "group": "G",
+      "name": "readTime 小数/null/非整数数字串 → 400 fields.readTime",
+      "status": "PASS",
+      "expected": "readTime 1.5/null/\"5.5\" → 400 fields.readTime",
+      "actual": "{\"problems\": []}",
+      "durationMs": 6.44
+    },
+    {
+      "id": "G13f",
+      "group": "G",
+      "name": "cover 含路径穿越（/images/../secret.jpg）→ 400 fields.cover",
+      "status": "PASS",
+      "expected": "{\"http\": 400, \"fields.cover\": \"present\"}",
+      "actual": "{\"http\": 400, \"body\": {\"error\": \"cover must be a local path starting with /images/\", \"code\": \"VALIDATION_ERROR\", \"fields\": {\"cover\": \"cover must be a local path starting with /images/\"}}}",
+      "durationMs": 3.91
+    },
+    {
+      "id": "G13g",
+      "group": "G",
+      "name": "未知字段与 __proto__/constructor 被忽略、不污染响应",
+      "status": "PASS",
+      "expected": "未知字段与 __proto__/constructor 被忽略：views/likes=0，响应无额外键",
+      "actual": "{\"problems\": [], \"keys\": [\"author\", \"authorRole\", \"body\", \"commentCount\", \"cover\", \"coverAlt\", \"createdAt\", \"excerpt\", \"featured\", \"game\", \"id\", \"likes\", \"readTime\", \"slug\", \"status\", \"tags\", \"title\", \"updatedAt\", \"views\"]}",
+      "durationMs": 1.58
+    },
+    {
+      "id": "G13h",
+      "group": "G",
+      "name": "合法最大边界值创建成功（title140/excerpt300/body30000/tags6x24/readTime60 等）",
+      "status": "PASS",
+      "expected": "全部字段处于最大合法边界时 201 并原样返回，published 可在公共详情访问",
+      "actual": "{\"problems\": [], \"id\": 20}",
+      "durationMs": 3.02
+    },
+    {
+      "id": "G14a",
+      "group": "G",
+      "name": "PUT 局部更新仅修改 title/excerpt，不动其他字段并刷新 updatedAt",
+      "status": "PASS",
+      "expected": "title/excerpt 更新；slug 及其他字段不变；updatedAt 变新",
+      "actual": "{\"problems\": [], \"updatedAt\": \"2026-12-19T09:36:07.723Z\"}",
+      "durationMs": 25.07
+    },
+    {
+      "id": "G14b",
+      "group": "G",
+      "name": "PUT 发布草稿：公共可见、公共列表含该文、admin 顺序置顶",
+      "status": "PASS",
+      "expected": "status=published；公共详情 200、公共列表 total=15 且含该 slug；admin 排序置顶",
+      "actual": "{\"problems\": []}",
+      "durationMs": 26.39
+    },
+    {
+      "id": "G14c",
+      "group": "G",
+      "name": "PUT 取消发布：公共详情 404、公共列表隐藏",
+      "status": "PASS",
+      "expected": "status=draft；公共详情 404、公共列表 total=14 且不含该文",
+      "actual": "{\"problems\": []}",
+      "durationMs": 24.99
+    },
+    {
+      "id": "G14d",
+      "group": "G",
+      "name": "PUT 更新 featured/tags/readTime/author/authorRole/cover/coverAlt/game 生效",
+      "status": "PASS",
+      "expected": "{\"featured\": true, \"tags\": [\"QA\", \"Stability\"], \"readTime\": 12, \"author\": \"QA Bot\", \"authorRole\": \"Tester\", \"cover\": \"/images/gallery/pgr-cover.jpg\", \"coverAlt\": \"QA cover alt\", \"game\": \"pgr\", \"status\": \"draft\"}",
+      "actual": "{\"problems\": []}",
+      "durationMs": 1.45
+    },
+    {
+      "id": "G14e",
+      "group": "G",
+      "name": "PUT slug 与其他文章冲突 → 409 SLUG_TAKEN 且原 slug 不变",
+      "status": "PASS",
+      "expected": "{\"http\": 409, \"code\": \"SLUG_TAKEN\", \"slugUnchanged\": \"qa-minimal-dispatch-1219173607260\"}",
+      "actual": "{\"http\": 409, \"body\": {\"error\": \"Slug already exists\", \"code\": \"SLUG_TAKEN\", \"fields\": {\"slug\": \"Slug already exists\"}}, \"slugNow\": \"qa-minimal-dispatch-1219173607260\"}",
+      "durationMs": 4.01
+    },
+    {
+      "id": "G14f",
+      "group": "G",
+      "name": "PUT 未知 id / 非数字 id → 404 JSON",
+      "status": "PASS",
+      "expected": "未知/非数字 id → 404 POST_NOT_FOUND JSON",
+      "actual": "{\"problems\": []}",
+      "durationMs": 2.27
+    },
+    {
+      "id": "G14g",
+      "group": "G",
+      "name": "PUT 空 body {} 处理合理（内容不变或明确 400）",
+      "status": "PASS",
+      "expected": "200 且内容字段不变（或 400 JSON 明确拒绝）；updatedAt 刷新",
+      "actual": "{\"http\": 200, \"changedFields\": [], \"updatedAt\": [\"2026-12-19T09:36:07.776Z\", \"2026-12-19T09:36:07.785Z\"]}",
+      "durationMs": 2.6
+    },
+    {
+      "id": "G14h",
+      "group": "G",
+      "name": "PUT 不允许修改 id/views/likes（被忽略或 400）",
+      "status": "PASS",
+      "expected": "200 且 id/views/likes 均不可被修改",
+      "actual": "{\"http\": 200, \"id\": 15, \"views\": 0, \"likes\": 0}",
+      "durationMs": 3.99
+    },
+    {
+      "id": "G14i",
+      "group": "G",
+      "name": "PUT 非法字段值（title 过短）→ 400 VALIDATION_ERROR 且文章不变",
+      "status": "PASS",
+      "expected": "{\"http\": 400, \"code\": \"VALIDATION_ERROR\", \"fields.title\": \"present\", \"titleUnchanged\": true}",
+      "actual": "{\"http\": 400, \"body\": {\"error\": \"title must be between 4 and 140 characters\", \"code\": \"VALIDATION_ERROR\", \"fields\": {\"title\": \"title must be between 4 and 140 characters\"}}, \"titleNow\": \"QA Minimal Dispatch Renamed 1219173607260\"}",
+      "durationMs": 3.73
+    },
+    {
+      "id": "G15a",
+      "group": "G",
+      "name": "DELETE 测试帖 → 204 空 body；随后详情/评论/点赞 404 且 admin 移除",
+      "status": "PASS",
+      "expected": "{\"likeBefore\": 200, \"commentBefore\": 201, \"delete\": \"204 空 body\", \"after\": \"detail/comments/like 均 404，admin 不再包含\"}",
+      "actual": "{\"likeHttp\": 200, \"commentHttp\": 201, \"deleteHttp\": 204, \"deleteBodyLen\": 0, \"detailHttp\": 404, \"commentsHttp\": 404, \"likeAfterHttp\": 404, \"adminHas\": false}",
+      "durationMs": 9.18
+    },
+    {
+      "id": "G15b",
+      "group": "G",
+      "name": "DELETE 级联清除：DB 中 posts/comments/post_likes 对应行均为 0",
+      "status": "PASS",
+      "expected": "{\"dbRows\": {\"posts\": 0, \"comments\": 0, \"post_likes\": 0}}",
+      "actual": "{\"problems\": [], \"deleteHttp\": 204, \"slug\": \"qa-delete-me-1219173607260\"}",
+      "durationMs": 0.8
+    },
+    {
+      "id": "G15c",
+      "group": "G",
+      "name": "DELETE 重复删除、未知 id、非数字 id → 404 JSON",
+      "status": "PASS",
+      "expected": "重复删除/未知 id/非数字 id → 404 POST_NOT_FOUND JSON",
+      "actual": "{\"problems\": []}",
+      "durationMs": 2.97
+    },
+    {
+      "id": "G15d",
+      "group": "G",
+      "name": "删除后可用同一显式 slug 重建，再次 DELETE 204",
+      "status": "PASS",
+      "expected": "{\"recreateHttp\": 201, \"deleteHttp\": 204}",
+      "actual": "{\"recreateHttp\": 201, \"newId\": 22, \"deleteHttp\": 204}",
+      "durationMs": 2.18
+    },
+    {
+      "id": "G17a",
+      "group": "G",
+      "name": "GET /api/admin/posts/:id 未带/坏 token → 401 JSON",
+      "status": "PASS",
+      "expected": "无头/空 Bearer/乱码/篡改签名/错误密钥/过期 token 访问 GET /api/admin/posts/:id → 全部 401 JSON（published fixture 与 draft 均测）",
+      "actual": "{\"cases\": 12, \"problems\": []}",
+      "durationMs": 11.31
+    },
+    {
+      "id": "G17b",
+      "group": "G",
+      "name": "创建 draft 后 GET /api/admin/posts/:id 返回完整正文（published 亦可取，公共不可见）",
+      "status": "PASS",
+      "expected": "{\"draft\": \"带 token GET /api/admin/posts/{id} 200 → post id/slug/status=draft/body 等与创建一致\", \"public\": \"草稿不在 /api/posts 列表、公共详情 404 POST_NOT_FOUND\", \"published\": \"published fixture 同样 200 且 id/slug/status/body/title/excerpt 一致\"}",
+      "actual": "{\"problems\": [], \"draftId\": 23, \"draftSlug\": \"qa-admin-detail-1219173607260\", \"publishedId\": 13}",
+      "durationMs": 6.11
+    },
+    {
+      "id": "G17c",
+      "group": "G",
+      "name": "PUT 修改正文后再次 GET /api/admin/posts/:id 反映最新 body 与 updatedAt",
+      "status": "PASS",
+      "expected": "PUT 修改 body 后 GET /api/admin/posts/:id 200 返回最新 body；updatedAt 变新且与 PUT 一致；id/slug/status/title 不变",
+      "actual": "{\"problems\": [], \"updatedAt\": [\"2026-12-19T09:36:07.821Z\", \"2026-12-19T09:36:07.849Z\"]}",
+      "durationMs": 24.3
+    },
+    {
+      "id": "G17d",
+      "group": "G",
+      "name": "GET /api/admin/posts/:id 不存在/非法 id → 404 JSON",
+      "status": "PASS",
+      "expected": "不存在 id 999999 与非法 id abc/1.5 → 全部 404 JSON POST_NOT_FOUND（无 post 字段）",
+      "actual": "{\"cases\": [\"999999\", \"abc\", \"1.5\"], \"problems\": []}",
+      "durationMs": 2.87
+    },
+    {
+      "id": "G17e",
+      "group": "G",
+      "name": "DELETE 草稿后 GET /api/admin/posts/:id → 404 JSON 且 admin 列表恢复",
+      "status": "PASS",
+      "expected": "{\"deleteHttp\": 204, \"adminDetailAfterDelete\": \"404 JSON POST_NOT_FOUND\", \"repeatGet\": 404, \"adminTotal\": \"before-1\", \"publicDetail\": 404}",
+      "actual": "{\"problems\": [], \"beforeTotal\": 21, \"afterTotal\": 20}",
+      "durationMs": 7.18
+    },
+    {
+      "id": "G16",
+      "group": "G",
+      "name": "G 组测试帖与 draft 清理完成，仅保留种子 + fixture",
+      "status": "PASS",
+      "expected": "G 组测试帖清理后 admin total=13（12 种子 + fixture），仅剩 fixture",
+      "actual": "{\"problems\": [], \"deleted\": 7, \"adminTotal\": 13}",
+      "durationMs": 9.43
+    },
+    {
+      "id": "H01",
+      "group": "H",
+      "name": "未知 /api/* 路由统一返回 JSON 404（非 HTML）",
+      "status": "PASS",
+      "expected": "所有未知 /api/* 路由 404 application/json（含 error/code=NOT_FOUND），非 HTML",
+      "actual": "{\"cases\": 5, \"problems\": []}",
+      "durationMs": 4.77
+    },
+    {
+      "id": "H02",
+      "group": "H",
+      "name": "malformed JSON → JSON 400 INVALID_JSON（subscribers/login/posts）",
+      "status": "PASS",
+      "expected": "malformed JSON（Content-Type: application/json）→ 400 JSON code=INVALID_JSON，无副作用",
+      "actual": "{\"cases\": 3, \"problems\": []}",
+      "durationMs": 8.11
+    },
+    {
+      "id": "H03",
+      "group": "H",
+      "name": "超大 body（>1mb）→ JSON 413 PAYLOAD_TOO_LARGE",
+      "status": "PASS",
+      "expected": ">1MB JSON body → 413 JSON code=PAYLOAD_TOO_LARGE，无副作用",
+      "actual": "{\"cases\": 2, \"problems\": []}",
+      "durationMs": 11.04
+    },
+    {
+      "id": "H04",
+      "group": "H",
+      "name": "全部错误响应为 JSON，无 HTML/堆栈/路径泄露，且无任何 5xx",
+      "status": "PASS",
+      "expected": "所有 4xx/5xx 响应均为 JSON（含 error 字符串）、状态码 <500、正文无 HTML/堆栈//workspace/node_modules/SQLITE_BUSY 泄露",
+      "actual": "{\"errorResponsesAudited\": 130, \"problems\": [], \"problemCount\": 0}",
+      "durationMs": 0.4
+    },
+    {
+      "id": "H05",
+      "group": "H",
+      "name": "带 __proto__/constructor 的请求体不异常、不污染响应",
+      "status": "PASS",
+      "expected": "{\"first\": {\"liked\": true, \"likes\": 1}, \"second\": {\"liked\": false, \"likes\": 0}, \"responseKeys\": [\"liked\", \"likes\"], \"health\": 200}",
+      "actual": "{\"first\": {\"http\": 200, \"body\": {\"liked\": true, \"likes\": 1}}, \"second\": {\"http\": 200, \"body\": {\"liked\": false, \"likes\": 0}}, \"healthHttp\": 200}",
+      "durationMs": 3.86
+    },
+    {
+      "id": "H06",
+      "group": "H",
+      "name": "CORS 头/预检与安全响应头（nosniff、无 x-powered-by）",
+      "status": "PASS",
+      "expected": "ACAO 存在；OPTIONS 预检 2xx 且允许 POST/PUT/DELETE/GET 与 content-type/authorization；nosniff；无 x-powered-by",
+      "actual": "{\"problems\": [], \"preflightStatus\": 204, \"allowMethods\": \"GET,HEAD,PUT,PATCH,POST,DELETE\", \"allowHeaders\": \"content-type,authorization\"}",
+      "durationMs": 3.5
+    },
+    {
+      "id": "I01",
+      "group": "I",
+      "name": "并发 60 个混合读请求：全部 200、JSON 可解析、零 5xx",
+      "status": "PASS",
+      "expected": "60 个并发混合读全部 200、JSON 可解析、形状正确、零 5xx",
+      "actual": "{\"requests\": 60, \"wallMs\": 71.4, \"latencyMs\": {\"count\": 60, \"minMs\": 3.245, \"medianMs\": 10.289, \"p95Ms\": 21.736, \"maxMs\": 26.528, \"meanMs\": 11.326, \"p95Method\": \"nearest-rank\"}, \"non200\": 0, \"nonJson\": 0, \"fiveXx\": 0, \"badShape\": 0, \"failures\": []}",
+      "durationMs": 71.54
+    },
+    {
+      "id": "I02",
+      "group": "I",
+      "name": "顺序 300 个混合读：零失败/零 5xx，并记录延迟分位",
+      "status": "PASS",
+      "expected": "300 个顺序混合读零失败、零 5xx、全部 JSON；记录 min/median/p95/max 延迟",
+      "actual": "{\"count\": 300, \"minMs\": 0.884, \"medianMs\": 1.083, \"p95Ms\": 1.413, \"maxMs\": 2.412, \"meanMs\": 1.126, \"p95Method\": \"nearest-rank\", \"wallMs\": 346.2, \"failures\": 0, \"nonJson\": 0, \"fiveXx\": 0, \"sampleFailures\": [], \"note\": \"keep-alive Session，顺序执行，混合 health/posts/detail/gallery/filter&sort\"}",
+      "durationMs": 346.31
+    },
+    {
+      "id": "I03",
+      "group": "I",
+      "name": "并发 30 个不同 clientId 点赞：全部成功且计数精确 +30",
+      "status": "PASS",
+      "expected": "{\"allHttp\": 200, \"liked\": true, \"likesDelta\": 30, \"detailLikes\": 30, \"dbLikeRows\": 30}",
+      "actual": "{\"problems\": [], \"metrics\": {\"wallMs\": 38.04, \"latencyMs\": {\"count\": 30, \"minMs\": 3.775, \"medianMs\": 7.797, \"p95Ms\": 15.763, \"maxMs\": 15.864, \"meanMs\": 8.473, \"p95Method\": \"nearest-rank\"}, \"baseLikes\": 0, \"afterLikes\": 30, \"returnedLikesRange\": [1, 30], \"requests\": 30}}",
+      "durationMs": 41.4
+    },
+    {
+      "id": "I04",
+      "group": "I",
+      "name": "并发 30 个取消点赞：全部成功且计数还原为 0",
+      "status": "PASS",
+      "expected": "{\"allHttp\": 200, \"liked\": false, \"likesRestored\": 0, \"dbLikeRows\": 0}",
+      "actual": "{\"problems\": [], \"metrics\": {\"wallMs\": 36.43, \"latencyMs\": {\"count\": 30, \"minMs\": 3.602, \"medianMs\": 8.508, \"p95Ms\": 15.211, \"maxMs\": 15.846, \"meanMs\": 9.069, \"p95Method\": \"nearest-rank\"}, \"baseLikes\": 30, \"afterLikes\": 0, \"requests\": 30}}",
+      "durationMs": 39.72
+    },
+    {
+      "id": "I05",
+      "group": "I",
+      "name": "并发 20 混合读+少量写：无 5xx/SQLITE_BUSY、写入生效且草稿可清理",
+      "status": "PASS",
+      "expected": "20 并发（16 读 + 2 评论 + 2 草稿创建）全部期望状态码、JSON 可解析、零 5xx/SQLITE_BUSY、写入生效、服务器日志无 SQLITE_BUSY/Unhandled error",
+      "actual": "{\"problems\": [], \"metrics\": {\"wallMs\": 26.31, \"latencyMs\": {\"count\": 20, \"minMs\": 1.813, \"medianMs\": 6.142, \"p95Ms\": 11.137, \"maxMs\": 13.312, \"meanMs\": 7.186, \"p95Method\": \"nearest-rank\"}, \"tasks\": 20, \"reads\": 16, \"writes\": 4}}",
+      "durationMs": 33.91
+    },
+    {
+      "id": "I06",
+      "group": "I",
+      "name": "删除 fixture：评论/点赞级联清除，种子计数恢复（仅剩 F 组订阅 2 条）",
+      "status": "PASS",
+      "expected": "{\"fixtureDeleted\": 204, \"cascadeRows\": 0, \"healthCounts\": {\"posts\": 12, \"published\": 12, \"drafts\": 0, \"comments\": 5, \"gallery\": 37, \"subscribers\": 2}, \"adminTotal\": 12, \"publicTotal\": 12}",
+      "actual": "{\"problems\": [], \"commentsBeforeDelete\": 6}",
+      "durationMs": 9.24
+    },
+    {
+      "id": "J01",
+      "group": "J",
+      "name": "创建 published 持久化测试文章 + 一条评论",
+      "status": "PASS",
+      "expected": "{\"postHttp\": 201, \"commentHttp\": 201}",
+      "actual": "{\"postHttp\": 201, \"postId\": 26, \"slug\": \"qa-persist-1219173607260\", \"commentHttp\": 201, \"commentId\": 13}",
+      "durationMs": 3.27
+    },
+    {
+      "id": "J02",
+      "group": "J",
+      "name": "SIGTERM 优雅停止：退出码 0、日志确认、端口 8899 释放",
+      "status": "PASS",
+      "expected": "{\"exitCode\": 0, \"killed\": false, \"log\": \"含 SIGTERM received 与 shutting down\", \"port8899Free\": true}",
+      "actual": "{\"stop\": {\"at\": \"2026-12-19T09:36:08.516Z\", \"pid\": 9534, \"signal\": \"SIGTERM\", \"returncode\": 0, \"elapsedMs\": 68.37, \"killed\": false}, \"portFree\": true, \"logTail\": \"\\n===== START 2026-12-19T09:36:07.127Z PORT=8899 DB=/tmp/nectar-qa-api/qa.db =====\\nNECTAR API listening on http://0.0.0.0:8899\\n  database: /tmp/nectar-qa-api/qa.db\\n  gallery:  37 item(s) synced from shared/gallery.json\\n[nectar-api] SIGTERM received — shutting down gracefully…\\n\\n===== STOP 2026-12-19T09:36:08.516Z rc=0 elapsed_ms=68.37 =====\\n\"}",
+      "durationMs": 68.83
+    },
+    {
+      "id": "J03",
+      "group": "J",
+      "name": "同 DB_PATH 重启后：文章/评论仍在，计数与 gallery 同步正确",
+      "status": "PASS",
+      "expected": "{\"healthCounts\": {\"posts\": 13, \"published\": 13, \"drafts\": 0, \"comments\": 6, \"gallery\": 37, \"subscribers\": 2}, \"detail\": \"200 字段保留\", \"comments\": \"total=1 评论保留\", \"publicList\": \"total=13 含该 slug\"}",
+      "actual": "{\"problems\": []}",
+      "durationMs": 140.08
+    },
+    {
+      "id": "J04",
+      "group": "J",
+      "name": "DELETE 持久化测试文章并级联清除评论/点赞",
+      "status": "PASS",
+      "expected": "{\"delete\": 204, \"after\": \"detail/comments 404，DB 三表级联为 0，计数回到 12/12/0/5/37/2\"}",
+      "actual": "{\"problems\": [], \"dbRows\": {\"posts\": 0, \"comments\": 0, \"post_likes\": 0}}",
+      "durationMs": 6.45
+    },
+    {
+      "id": "J05",
+      "group": "J",
+      "name": "再次运行 seed（连续两次）幂等重置：12 posts / 5 comments / 0 drafts / 37 gallery / 0 subscribers / 0 likes",
+      "status": "PASS",
+      "expected": "{\"seedRuns\": 2, \"expectedCounts\": {\"posts\": 12, \"published\": 12, \"drafts\": 0, \"comments\": 5, \"gallery\": 37, \"subscribers\": 0, \"post_likes\": 0}, \"noTestResidue\": true}",
+      "actual": "{\"problems\": [], \"runs\": [{\"run\": 1, \"returncode\": 0, \"counts\": {\"posts\": 12, \"published\": 12, \"drafts\": 0, \"comments\": 5, \"gallery\": 37, \"subscribers\": 0, \"post_likes\": 0}, \"stdout\": \"NECTAR database seeded: /tmp/nectar-qa-api/qa.db\\n  posts: 12 (published) | comments: 5 | gallery: 37 rows\"}, {\"run\": 2, \"returncode\": 0, \"counts\": {\"posts\": 12, \"published\": 12, \"drafts\": 0, \"comments\": 5, \"gallery\": 37, \"subscribers\": 0, \"post_likes\": 0}, \"stdout\": \"NECTAR database seeded: /tmp/nectar-qa-api/qa.db\\n  posts: 12 (published) | comments: 5 | gallery: 37 rows\"}]}",
+      "durationMs": 249.99
+    },
+    {
+      "id": "J06",
+      "group": "J",
+      "name": "测试后 8899 端口无残留进程、/tmp/nectar-qa-api 临时库已清理",
+      "status": "PASS",
+      "expected": "{\"noResidualProcess\": true, \"port8899Free\": true, \"tmpDirRemoved\": \"/tmp/nectar-qa-api\", \"noTrackedTestPosts\": true}",
+      "actual": "{\"problems\": []}",
+      "durationMs": 0.39
+    }
+  ],
+  "notes": [
+    {
+      "group": "C",
+      "name": "Gallery 静态文件存在情况（仅记录，不判定失败）",
+      "detail": "37/37 个 src 对应文件存在于 frontend/dist/images/gallery（生产可能处于图片收集/重建收尾期，不属于本次 API 稳定性失败）"
+    },
+    {
+      "group": "D",
+      "name": "测试夹具（fixture）",
+      "detail": "published id=13 slug=qa-api-fixture-1219173607260; draft id=14 slug=qa-api-draft-1219173607260"
+    }
+  ],
+  "metrics": {
+    "concurrent60MixedReads": {
+      "requests": 60,
+      "wallMs": 71.4,
+      "latencyMs": {
+        "count": 60,
+        "minMs": 3.245,
+        "medianMs": 10.289,
+        "p95Ms": 21.736,
+        "maxMs": 26.528,
+        "meanMs": 11.326,
+        "p95Method": "nearest-rank"
+      },
+      "non200": 0,
+      "nonJson": 0,
+      "fiveXx": 0,
+      "badShape": 0,
+      "failures": []
+    },
+    "sequential300MixedReads": {
+      "count": 300,
+      "minMs": 0.884,
+      "medianMs": 1.083,
+      "p95Ms": 1.413,
+      "maxMs": 2.412,
+      "meanMs": 1.126,
+      "p95Method": "nearest-rank",
+      "wallMs": 346.2,
+      "failures": 0,
+      "nonJson": 0,
+      "fiveXx": 0,
+      "sampleFailures": [],
+      "note": "keep-alive Session，顺序执行，混合 health/posts/detail/gallery/filter&sort"
+    },
+    "concurrent30Likes": {
+      "wallMs": 38.04,
+      "latencyMs": {
+        "count": 30,
+        "minMs": 3.775,
+        "medianMs": 7.797,
+        "p95Ms": 15.763,
+        "maxMs": 15.864,
+        "meanMs": 8.473,
+        "p95Method": "nearest-rank"
+      },
+      "baseLikes": 0,
+      "afterLikes": 30,
+      "returnedLikesRange": [
+        1,
+        30
+      ],
+      "requests": 30
+    },
+    "concurrent30Unlikes": {
+      "wallMs": 36.43,
+      "latencyMs": {
+        "count": 30,
+        "minMs": 3.602,
+        "medianMs": 8.508,
+        "p95Ms": 15.211,
+        "maxMs": 15.846,
+        "meanMs": 9.069,
+        "p95Method": "nearest-rank"
+      },
+      "baseLikes": 30,
+      "afterLikes": 0,
+      "requests": 30
+    },
+    "concurrent20MixedReadWrite": {
+      "wallMs": 26.31,
+      "latencyMs": {
+        "count": 20,
+        "minMs": 1.813,
+        "medianMs": 6.142,
+        "p95Ms": 11.137,
+        "maxMs": 13.312,
+        "meanMs": 7.186,
+        "p95Method": "nearest-rank"
+      },
+      "tasks": 20,
+      "reads": 16,
+      "writes": 4
+    },
+    "fixtureCleanup": {
+      "fixtureSlug": "qa-api-fixture-1219173607260",
+      "fixtureId": 13,
+      "commentsBeforeDelete": 6
+    },
+    "reseed": {
+      "expected": {
+        "posts": 12,
+        "published": 12,
+        "drafts": 0,
+        "comments": 5,
+        "gallery": 37,
+        "subscribers": 0,
+        "post_likes": 0
+      },
+      "runs": [
+        {
+          "run": 1,
+          "returncode": 0,
+          "counts": {
+            "posts": 12,
+            "published": 12,
+            "drafts": 0,
+            "comments": 5,
+            "gallery": 37,
+            "subscribers": 0,
+            "post_likes": 0
+          },
+          "stdout": "NECTAR database seeded: /tmp/nectar-qa-api/qa.db\n  posts: 12 (published) | comments: 5 | gallery: 37 rows"
+        },
+        {
+          "run": 2,
+          "returncode": 0,
+          "counts": {
+            "posts": 12,
+            "published": 12,
+            "drafts": 0,
+            "comments": 5,
+            "gallery": 37,
+            "subscribers": 0,
+            "post_likes": 0
+          },
+          "stdout": "NECTAR database seeded: /tmp/nectar-qa-api/qa.db\n  posts: 12 (published) | comments: 5 | gallery: 37 rows"
+        }
+      ]
+    }
+  },
+  "server": {
+    "logFile": "qa/evidence/api-isolated-server.log",
+    "seedRuns": [
+      {
+        "returncode": 0,
+        "stdout": "NECTAR database seeded: /tmp/nectar-qa-api/qa.db\n  posts: 12 (published) | comments: 5 | gallery: 37 rows",
+        "stderr": "",
+        "at": "2026-12-19T09:36:07.124Z"
+      },
+      {
+        "returncode": 0,
+        "stdout": "NECTAR database seeded: /tmp/nectar-qa-api/qa.db\n  posts: 12 (published) | comments: 5 | gallery: 37 rows",
+        "stderr": "",
+        "at": "2026-12-19T09:36:08.822Z"
+      },
+      {
+        "returncode": 0,
+        "stdout": "NECTAR database seeded: /tmp/nectar-qa-api/qa.db\n  posts: 12 (published) | comments: 5 | gallery: 37 rows",
+        "stderr": "",
+        "at": "2026-12-19T09:36:08.910Z"
+      }
+    ],
+    "starts": [
+      {
+        "at": "2026-12-19T09:36:07.128Z",
+        "pid": 9534
+      },
+      {
+        "at": "2026-12-19T09:36:08.518Z",
+        "pid": 9608
+      }
+    ],
+    "stops": [
+      {
+        "at": "2026-12-19T09:36:08.516Z",
+        "pid": 9534,
+        "signal": "SIGTERM",
+        "returncode": 0,
+        "elapsedMs": 68.37,
+        "killed": false
+      },
+      {
+        "at": "2026-12-19T09:36:08.732Z",
+        "pid": 9608,
+        "signal": "SIGTERM",
+        "returncode": 0,
+        "elapsedMs": 68.81,
+        "killed": false
+      }
+    ],
+    "logTail": "\n===== START 2026-12-19T09:36:07.127Z PORT=8899 DB=/tmp/nectar-qa-api/qa.db =====\nNECTAR API listening on http://0.0.0.0:8899\n  database: /tmp/nectar-qa-api/qa.db\n  gallery:  37 item(s) synced from shared/gallery.json\n[nectar-api] SIGTERM received — shutting down gracefully…\n\n===== STOP 2026-12-19T09:36:08.516Z rc=0 elapsed_ms=68.37 =====\n\n===== START 2026-12-19T09:36:08.517Z PORT=8899 DB=/tmp/nectar-qa-api/qa.db =====\nNECTAR API listening on http://0.0.0.0:8899\n  database: /tmp/nectar-qa-api/qa.db\n  gallery:  37 item(s) synced from shared/gallery.json\n[nectar-api] SIGTERM received — shutting down gracefully…\n\n===== STOP 2026-12-19T09:36:08.732Z rc=0 elapsed_ms=68.81 =====\n"
+  },
+  "sideEffects": {
+    "defaultDbStatBefore": {
+      "path": "/workspace/nectar-blog/backend/data/nectar.db",
+      "size": 118784,
+      "mtime": 1797672675
+    },
+    "defaultDbStatAfter": {
+      "path": "/workspace/nectar-blog/backend/data/nectar.db",
+      "size": 118784,
+      "mtime": 1797672675
+    },
+    "defaultDbTouchedByHarness": false,
+    "note": "脚本所有写入均指向临时库 /tmp/nectar-qa-api/qa.db；默认库仅记录 stat 供核对（可能因其他蜂群代理而变动）。"
+  }
+}

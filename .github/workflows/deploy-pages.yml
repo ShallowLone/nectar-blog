@@ -1,0 +1,83 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+# Allow this workflow to publish to GitHub Pages via OpenID Connect.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never let two Pages deployments race each other.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build static site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
+
+      # Project sites live at https://<user>.github.io/<repo>/, so Vite needs
+      # base=/<repo>/. User sites (<user>.github.io) and custom domains live at
+      # the root: define a repository variable VITE_BASE=/ to override.
+      - name: Resolve deploy base path
+        shell: bash
+        env:
+          VITE_BASE_OVERRIDE: ${{ vars.VITE_BASE }}
+        run: |
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          BASE="/${REPO_NAME}/"
+          if [[ "${REPO_NAME}" == *.github.io ]]; then BASE="/"; fi
+          if [[ -n "${VITE_BASE_OVERRIDE}" ]]; then BASE="${VITE_BASE_OVERRIDE}"; fi
+          echo "VITE_BASE=${BASE}" >> "${GITHUB_ENV}"
+          echo "VITE_STATIC_MODE=true" >> "${GITHUB_ENV}"
+          echo "Deploying with base: ${BASE} (static browser-side API mode)"
+
+      # Snapshot backend/data/nectar.db → frontend/src/data/static-seed.json so
+      # the static build always reflects the committed content.
+      - name: Export static content snapshot
+        run: node --disable-warning=ExperimentalWarning scripts/export-static-data.mjs
+
+      - name: Install frontend dependencies
+        run: npm ci --prefix frontend --no-audit --no-fund
+
+      - name: Build frontend (static mode)
+        run: npm run build --prefix frontend
+
+      # One-time repo setting: Settings → Pages → Source = "GitHub Actions".
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: frontend/dist
+          include-hidden-files: true
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
