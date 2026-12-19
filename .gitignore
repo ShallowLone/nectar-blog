@@ -1,0 +1,9 @@
+node_modules/
+frontend/dist/
+backend/data/*.db-shm
+backend/data/*.db-wal
+backend/data/*.db-journal
+*.log
+.DS_Store
+/tmp/
+qa/evidence/tmp/
